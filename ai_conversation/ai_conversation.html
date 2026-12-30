@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100M Entity Matching — Product Entity Matching AI Conversation</title>
+
+<style>
+    :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --text: #263244;
+        --muted: #667085;
+        --border: #e4e7ec;
+        --user: #eaf3ff;
+        --assistant: #f1f5f9;
+        --accent: #2457a7;
+        --code: #172033;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 30px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.65;
+    }
+
+    main {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    header {
+        background: var(--card);
+        padding: 30px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 22px;
+    }
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: 29px;
+        color: #183b70;
+    }
+
+    .subtitle {
+        color: var(--muted);
+        margin: 0;
+    }
+
+    .notice {
+        background: #fff8e8;
+        border: 1px solid #f2dfae;
+        padding: 15px 18px;
+        border-radius: 9px;
+        margin-top: 20px;
+        color: #765817;
+        font-size: 14px;
+    }
+
+    section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        font-size: 21px;
+        color: #183b70;
+        margin-top: 0;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+    }
+
+    h3 {
+        font-size: 17px;
+        color: #344054;
+        margin-top: 24px;
+    }
+
+    .message {
+        padding: 15px 18px;
+        border-radius: 9px;
+        margin: 15px 0;
+        border: 1px solid var(--border);
+    }
+
+    .user {
+        background: var(--user);
+        border-left: 4px solid #4385d8;
+    }
+
+    .assistant {
+        background: var(--assistant);
+        border-left: 4px solid #8293a8;
+    }
+
+    .role {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 7px;
+    }
+
+    .user .role {
+        color: #2457a7;
+    }
+
+    .assistant .role {
+        color: #475467;
+    }
+
+    .experiment {
+        background: #f2fbf7;
+        border-left: 4px solid #29966a;
+    }
+
+    .experiment .role {
+        color: #18734d;
+    }
+
+    .decision {
+        background: #fff9ed;
+        border-left: 4px solid #d49a32;
+        padding: 15px 18px;
+        border-radius: 9px;
+        margin: 15px 0;
+    }
+
+    .decision strong {
+        color: #805a17;
+    }
+
+    .contribution-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .contribution-list > div {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 13px;
+        background: #fbfcfe;
+    }
+
+    pre {
+        background: var(--code);
+        color: #e6edf7;
+        padding: 17px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.55;
+        white-space: pre;
+    }
+
+    code {
+        font-family: Consolas, Monaco, monospace;
+    }
+
+    p {
+        margin: 8px 0;
+    }
+
+    ul, ol {
+        padding-left: 25px;
+    }
+
+    li {
+        margin: 5px 0;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 15px 0;
+        font-size: 14px;
+    }
+
+    th, td {
+        border: 1px solid var(--border);
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background: #edf2f8;
+    }
+
+    .result {
+        background: #eef8f1;
+        border: 1px solid #cce8d4;
+        padding: 14px 17px;
+        border-radius: 8px;
+        margin: 14px 0;
+    }
+
+    .warning {
+        background: #fff5ed;
+        border: 1px solid #f5d4bd;
+        padding: 14px 17px;
+        border-radius: 8px;
+        margin: 14px 0;
+    }
+
+    .muted {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 20px;
+    }
+
+    @media print {
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        section, header {
+            break-inside: avoid;
+            border: 1px solid #ddd;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+    <h1>100M Entity Matching</h1>
+    <p class="subtitle">
+        Product Entity Matching — AI-assisted project discussion transcript
+    </p>
+
+    <div class="notice">
+        <strong>Transcript scope:</strong>
+        This document compiles relevant project discussions, questions,
+        explanations, code snippets, and experimental results from the
+        project conversations. It is a curated compilation, not a complete
+        verbatim export of every historical ChatGPT message.
+    </div>
+
+    <div class="contribution-list">
+        <div><strong>Your part</strong><br>Raised questions, shared experiment outputs, checked assumptions, identified what could be reused, and chose the project direction.</div>
+        <div><strong>ChatGPT's part</strong><br>Explained concepts, helped structure implementation, clarified trade-offs, and provided code examples and debugging guidance.</div>
+        <div><strong>How to read the code</strong><br>Code examples show the implementation discussed together. They do not imply that every line was independently written by either participant.</div>
+    </div>
+</header>
+
+
+<!-- CONVERSATION 1 -->
+
+<section>
+<h2>Conversation 1 — Challenge Setup and Project Planning</h2>
+
+<div class="message user">
+<span class="role">User</span>
+Hi! I'm working on a technical challenge on <strong>100M Entity Matching</strong>.
+I've chosen Product Entity Matching as my project domain.
+
+I need to prepare a technical design document, run experiments on a smaller
+dataset, and submit the complete project through GitHub, including our AI
+conversation.
+
+I have 72 hours to complete it. Please guide me step by step with the approach,
+algorithms, implementation and experiments. I want to understand the work so
+I can confidently explain it during the technical review.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The project should demonstrate how duplicate products can be identified
+across different product listings or sources.
+
+The main challenge is scalability: comparing every product against every
+other product is computationally expensive.
+
+A practical project structure includes:
+
+<ul>
+<li>Understanding and preparing the product data.</li>
+<li>Creating a unified product-record dataset.</li>
+<li>Designing candidate-generation or blocking strategies.</li>
+<li>Comparing product attributes.</li>
+<li>Training or evaluating a matching model.</li>
+<li>Measuring candidate recall, reduction ratio, precision and recall.</li>
+<li>Documenting how the approach could scale toward 100 million records.</li>
+</ul>
+
+The experiments should be reproducible on a smaller dataset. The technical
+design document should distinguish the prototype implementation from the
+proposed large-scale architecture.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+I want to understand every step instead of simply copying code. Please guide
+me one step at a time so I can explain the decisions during the technical review.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+We will work incrementally. For each step, we will cover:
+
+<ol>
+<li>What the code does.</li>
+<li>Why we need it.</li>
+<li>How the output should be interpreted.</li>
+<li>What limitations or trade-offs exist.</li>
+<li>How to explain the decision during a technical review.</li>
+</ol>
+</div>
+</section>
+
+
+<!-- CONVERSATION 2 -->
+
+<section>
+<h2>Conversation 2 — Dataset Loading and Label Understanding</h2>
+
+<div class="message user">
+<span class="role">User</span>
+I am working with the product entity matching dataset. I encountered an issue
+while loading the JSONL data.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+JSONL means JSON Lines. Each line represents one independent JSON object.
+
+A file should be loaded line by line when using Python's standard JSON library,
+or with a suitable pandas JSON reader.
+
+Example:
+
+<pre><code>import json
+
+records = []
+
+with open("data.jsonl", "r", encoding="utf-8") as file:
+    for line in file:
+        records.append(json.loads(line))
+
+print(len(records))</code></pre>
+
+If the file contains one JSON object per line, this approach reads each record
+individually.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+I checked the label distribution in my dataset. This is what I got:
+
+<pre><code>label
+0    2112
+1     722</code></pre>
+
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+This means the dataset contains 2,834 labeled product pairs.
+
+<ul>
+<li>Label 0: 2,112 pairs are non-matches.</li>
+<li>Label 1: 722 pairs are matches.</li>
+</ul>
+
+The dataset is imbalanced because there are substantially more non-matching
+pairs than matching pairs.
+
+This matters when evaluating a matching model. Accuracy alone may be
+misleading, so precision, recall and F1-score should also be considered.
+</div>
+</section>
+
+
+<!-- CONVERSATION 3 -->
+
+<section>
+<h2>Conversation 3 — Product Identifiers and Unified Dataset</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Product records can contain several useful attributes:
+
+<ul>
+<li>Product title</li>
+<li>Description</li>
+<li>Brand</li>
+<li>Price</li>
+<li>Category</li>
+<li>Product identifiers such as SKU, MPN and GTIN</li>
+</ul>
+
+Identifiers can provide strong evidence that two listings represent the same
+real-world product.
+
+However, identifier availability and quality can vary between sources.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+Why are we extracting identifiers again? When our dataset was paired, we
+already extracted identifiers and stored them in the <code>left_ids</code>
+and <code>right_ids</code> columns.
+
+Then we created the unified dataset and renamed <code>left_ids</code> and
+<code>right_ids</code> as <code>product_id</code>.
+
+So that means our <code>product_id</code> is our identifier, right?
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+This is an important distinction.
+
+There are two different concepts:
+
+<strong>1. product_id</strong>
+
+This identifies a particular product listing or record in the dataset.
+It comes from fields such as <code>id_left</code> and
+<code>id_right</code>.
+
+<strong>2. Product identifiers</strong>
+
+These are attributes that can help identify the underlying real-world product,
+such as:
+
+<ul>
+<li>SKU</li>
+<li>MPN (Manufacturer Part Number)</li>
+<li>GTIN</li>
+<li>UPC</li>
+<li>EAN</li>
+</ul>
+
+For example, two different websites may assign different listing IDs to the
+same physical product. However, both listings might contain the same MPN.
+
+Therefore:
+
+<ul>
+<li><code>product_id</code> identifies a listing.</li>
+<li><code>clean_identifiers</code> contains extracted product identifiers.</li>
+<li><code>cluster_id</code> represents the ground-truth product group, where available.</li>
+</ul>
+
+We should reuse the identifiers already extracted instead of extracting
+them again.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+Its true we can reuse them.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Exactly. We can reconstruct the unified dataset while preserving the
+previously extracted identifiers.
+
+For the left-side records:
+
+<pre><code>left_products = train_df[[
+    "id_left",
+    "title_left",
+    "description_left",
+    "brand_left",
+    "price_left",
+    "category_left",
+    "left_ids",
+    "cluster_id_left"
+]].copy()
+
+left_products.columns = [
+    "product_id",
+    "title",
+    "description",
+    "brand",
+    "price",
+    "category",
+    "clean_identifiers",
+    "cluster_id"
+]</code></pre>
+
+For the right-side records:
+
+<pre><code>right_products = train_df[[
+    "id_right",
+    "title_right",
+    "description_right",
+    "brand_right",
+    "price_right",
+    "category_right",
+    "right_ids",
+    "cluster_id_right"
+]].copy()
+
+right_products.columns = [
+    "product_id",
+    "title",
+    "description",
+    "brand",
+    "price",
+    "category",
+    "clean_identifiers",
+    "cluster_id"
+]</code></pre>
+
+Combine both sides:
+
+<pre><code>products_df = pd.concat(
+    [left_products, right_products],
+    ignore_index=True
+)
+
+print(products_df.shape)
+print(products_df.head())</code></pre>
+
+This creates one unified table in which every row represents an individual
+product listing.
+</div>
+</section>
+
+
+<!-- CONVERSATION 4 -->
+
+<section>
+<h2>Conversation 4 — Understanding Identifier-Based Blocking</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Once we have a unified dataset, we can generate candidate pairs using
+identifier-based blocking.
+
+Instead of comparing every product against every other product, we group
+products that share at least one identifier.
+</div>
+
+<h3>Step 1 — Build an identifier inverted index</h3>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The following code creates a mapping from each identifier to the product
+rows containing it.
+
+<pre><code>from collections import defaultdict
+
+identifier_blocks = defaultdict(list)
+
+for idx, identifiers in enumerate(
+    products_df["clean_identifiers"]
+):
+    for identifier in identifiers:
+        identifier_blocks[identifier].append(idx)</code></pre>
+
+For example, imagine the following records:
+
+<pre><code>Product row 0: ["abc123", "xyz456"]
+Product row 1: ["abc123"]
+Product row 2: ["pqr789"]
+Product row 3: ["abc123", "xyz456"]</code></pre>
+
+The resulting dictionary would look like:
+
+<pre><code>{
+    "abc123": [0, 1, 3],
+    "xyz456": [0, 3],
+    "pqr789": [2]
+}</code></pre>
+
+The identifier is the dictionary key, and the list contains the row
+positions of products having that identifier.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+Can you explain this loop in detail?
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Let's understand the two loops.
+
+<pre><code>for idx, identifiers in enumerate(
+    products_df["clean_identifiers"]
+):
+    for identifier in identifiers:
+        identifier_blocks[identifier].append(idx)</code></pre>
+
+<strong>Outer loop:</strong>
+
+<code>enumerate()</code> gives us both the row index and the value stored in
+the <code>clean_identifiers</code> column.
+
+For example:
+
+<pre><code>idx = 0
+identifiers = ["abc123", "xyz456"]</code></pre>
+
+<strong>Inner loop:</strong>
+
+It visits every identifier belonging to that product.
+
+For the first product:
+
+<pre><code>identifier_blocks["abc123"].append(0)
+identifier_blocks["xyz456"].append(0)</code></pre>
+
+This records that product row 0 contains both identifiers.
+
+<code>defaultdict(list)</code> automatically creates an empty list for a
+new identifier key, so we do not need to check whether the key exists.
+</div>
+
+<h3>Step 2 — Generate candidate pairs</h3>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Now we generate combinations of products that share an identifier.
+
+<pre><code>from itertools import combinations
+
+identifier_candidates = set()
+
+for indices in identifier_blocks.values():
+
+    for i, j in combinations(indices, 2):
+
+        identifier_candidates.add(
+            (min(i, j), max(i, j))
+        )</code></pre>
+
+Each identifier block contains a list of product row indices.
+
+For example:
+
+<pre><code>indices = [0, 1, 3]</code></pre>
+
+The combinations are:
+
+<pre><code>(0, 1)
+(0, 3)
+(1, 3)</code></pre>
+
+The <code>combinations(indices, 2)</code> function generates every
+unique unordered pair of two different indices.
+
+Using <code>min(i, j)</code> and <code>max(i, j)</code> ensures that
+the same pair is always represented in a consistent order.
+
+For example, (0, 3) and (3, 0) become the same representation:
+(0, 3).
+
+Finally, using a set removes duplicate candidate pairs that may be generated
+by multiple shared identifiers.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+If the indices are [2, 5, 8, 10], how many pairs will be generated?
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+There are four indices, so the number of unique pairs is:
+
+<pre><code>4 * (4 - 1) / 2 = 6</code></pre>
+
+The pairs are:
+
+<pre><code>(2, 5)
+(2, 8)
+(2, 10)
+(5, 8)
+(5, 10)
+(8, 10)</code></pre>
+
+This is the number of possible unordered pairs inside a block of size four.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+Ok now I got it, perfect. Let's continue. Now we have candidate pairs - 5191.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Great. We have generated:
+
+<div class="result">
+<strong>Identifier-based candidate pairs: 5,191</strong>
+</div>
+
+These are candidate pairs generated through shared product identifiers.
+
+They are not automatically confirmed matches. They must still be evaluated
+using additional product attributes and matching logic.
+
+The next step is title-based blocking, which can recover potential matches
+where identifiers are missing, inconsistent or unavailable.
+</div>
+</section>
+
+
+<!-- CONVERSATION 5 -->
+
+<section>
+<h2>Conversation 5 — Choosing the Blocking Strategy</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+We have several possible blocking approaches:
+
+<ul>
+<li>Exact identifier blocking.</li>
+<li>Title-based blocking using character n-grams.</li>
+<li>TF-IDF similarity-based retrieval.</li>
+<li>Hybrid blocking that combines multiple candidate-generation methods.</li>
+</ul>
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+But we have already tried some of the strategies for blocking, like identifiers,
+n-gram TF-IDF etc. So what about that? Or after creating the unified dataset,
+will we decide which blocking strategy we will use?
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+You are right. We have already experimented with identifier-based and
+n-gram TF-IDF blocking, so we should not start from zero or repeat the
+same experiments unnecessarily.
+
+There is an important difference between the earlier experiments and the
+current implementation.
+
+<strong>Earlier experiments:</strong>
+
+We worked with an existing dataset of left-right product pairs. We evaluated
+blocking strategies in the context of those supplied pairs.
+
+<strong>Current implementation:</strong>
+
+We are creating a unified dataset containing individual product records.
+Now we need to generate candidate pairs directly from those records.
+
+The unified dataset lets us build record-level candidate-generation indexes.
+
+We should reuse our earlier knowledge and experiments, but test the strategies
+in the new record-level setting.
+
+The plan is:
+
+<ol>
+<li>Build the unified product dataset.</li>
+<li>Generate candidates through exact identifier blocking.</li>
+<li>Generate candidates through title-based blocking.</li>
+<li>Combine both candidate sets.</li>
+<li>Evaluate candidate recall and candidate volume.</li>
+<li>Control oversized blocks and common n-grams.</li>
+</ol>
+
+The <code>cluster_id</code> field is ground truth for evaluation. It should
+not be used to generate candidate pairs.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+We should use hybrid blocking because when we combine both identifier-based
+blocking and title-based blocking, our result becomes more accurate.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Hybrid blocking is a sensible primary approach.
+
+We can combine the candidate sets using a union:
+
+<pre><code>hybrid_candidates = (
+    identifier_candidates |
+    title_candidates
+)</code></pre>
+
+This means a pair is retained if it is found by either identifier blocking
+or title blocking.
+
+The two methods complement each other:
+
+<ul>
+<li>Identifier blocking can find pairs sharing exact identifiers.</li>
+<li>Title blocking can find pairs with similar product titles even when
+identifiers are absent or different.</li>
+</ul>
+
+One important distinction: hybrid blocking can improve candidate coverage,
+but it does not automatically guarantee higher final matching accuracy.
+
+The larger candidate set can also contain false positives. We must evaluate
+the candidate quality and then use similarity features or a matching model
+to decide which candidates are actual matches.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+Ok.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+We will use hybrid blocking as our main candidate-generation strategy and
+evaluate the contribution of each component separately.
+</div>
+</section>
+
+
+<!-- CONVERSATION 6 -->
+
+<section>
+<h2>Conversation 6 — Initial Candidate Generation and ANN Discussion</h2>
+
+<div class="message user">
+<span class="role">User</span>
+Implement.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The initial implementation idea was to generate candidates using exact
+identifiers and title similarity.
+
+For title retrieval, one possible approach was to use character n-gram TF-IDF
+vectors with NearestNeighbors and cosine distance.
+
+An illustrative approach:
+
+<pre><code>from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import NearestNeighbors
+
+titles = products_df["title"].fillna("").astype(str)
+
+vectorizer = TfidfVectorizer(
+    analyzer="char",
+    ngram_range=(3, 5)
+)
+
+title_vectors = vectorizer.fit_transform(titles)
+
+nn = NearestNeighbors(
+    metric="cosine",
+    algorithm="brute"
+)
+
+nn.fit(title_vectors)</code></pre>
+
+This can be useful for a smaller prototype, but brute-force nearest-neighbor
+search can become expensive at very large scale.
+
+It should not be presented as a 100-million-record production solution.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+We will use a Hybrid Blocking + TF-IDF Inverted Index approach instead of
+implementing FAISS/ANN for now.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Agreed. We will keep the prototype focused on:
+
+<ol>
+<li>Unified product records.</li>
+<li>Exact identifier inverted index.</li>
+<li>Character n-gram TF-IDF representation.</li>
+<li>Title-based inverted index.</li>
+<li>Union of identifier and title candidate sets.</li>
+<li>Similarity scoring and matching evaluation.</li>
+</ol>
+
+We will not implement FAISS or ANN in the current prototype.
+
+This is a reasonable scope decision for the available time. We can still
+discuss approximate nearest-neighbor retrieval as a possible future extension
+in the technical design document, but it should not be described as an
+implemented experiment.
+</div>
+</section>
+
+
+<!-- CONVERSATION 7 -->
+
+<section>
+<h2>Conversation 7 — Character N-gram TF-IDF Implementation</h2>
+
+<div class="message user">
+<span class="role">User</span>
+Ok let's start.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+We will implement title-based blocking using a TF-IDF inverted index.
+
+This method uses character n-grams to represent product titles.
+
+Character n-grams are useful because product titles often contain:
+
+<ul>
+<li>Abbreviations.</li>
+<li>Model numbers.</li>
+<li>Different spacing.</li>
+<li>Minor spelling variations.</li>
+<li>Different word arrangements.</li>
+</ul>
+
+For example, similar product titles may share many character sequences
+even if they are not written exactly the same way.
+</div>
+
+<h3>Step 1 — Generate TF-IDF character n-grams</h3>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The first step is to transform the titles into sparse TF-IDF vectors.
+
+<pre><code>from sklearn.feature_extraction.text import TfidfVectorizer
+
+titles = (
+    products_df["title"]
+    .fillna("")
+    .astype(str)
+)
+
+vectorizer = TfidfVectorizer(
+    analyzer="char",
+    ngram_range=(3, 5),
+    min_df=1
+)
+
+title_vectors = vectorizer.fit_transform(titles)
+
+print("Number of titles:", len(titles))
+print("TF-IDF matrix shape:", title_vectors.shape)
+print("Vocabulary size:", len(vectorizer.vocabulary_))</code></pre>
+
+<strong>Explanation:</strong>
+
+<ul>
+<li><code>analyzer="char"</code> tells the vectorizer to use characters rather
+than whole words.</li>
+<li><code>ngram_range=(3,5)</code> generates character sequences of lengths
+3, 4 and 5.</li>
+<li><code>min_df=1</code> retains features appearing in at least one document.</li>
+<li><code>fit_transform()</code> learns the vocabulary and creates the sparse
+TF-IDF matrix.</li>
+</ul>
+
+The resulting matrix contains one row per product title and one column
+per character n-gram feature.
+</div>
+
+<h3>Step 2 — Build the title inverted index</h3>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Next, we create an inverted index that maps each n-gram to the product
+rows containing it.
+
+<pre><code>from collections import defaultdict
+
+title_inverted_index = defaultdict(list)
+
+for product_idx in range(title_vectors.shape[0]):
+
+    row = title_vectors.getrow(product_idx)
+
+    for feature_idx in row.indices:
+
+        ngram = vectorizer.get_feature_names_out()[feature_idx]
+
+        title_inverted_index[ngram].append(product_idx)</code></pre>
+
+The index will look conceptually like this:
+
+<pre><code>{
+    "intel": [0, 5, 8],
+    "core": [0, 2, 5],
+    "hp ": [1, 4, 7]
+}</code></pre>
+
+Each key represents an n-gram. Its value is the list of product rows
+containing that n-gram.
+
+The sparse matrix is used so that we only visit non-zero features for each
+product rather than iterating through every possible vocabulary feature.
+</div>
+
+<h3>Step 3 — Generate title candidate pairs</h3>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Now we generate candidate pairs from products sharing at least one n-gram.
+
+<pre><code>from itertools import combinations
+
+title_candidates = set()
+
+for indices in title_inverted_index.values():
+
+    if len(indices) < 2:
+        continue
+
+    for i, j in combinations(indices, 2):
+
+        title_candidates.add(
+            (min(i, j), max(i, j))
+        )</code></pre>
+
+<strong>What this does:</strong>
+
+<ul>
+<li>Visits each n-gram block.</li>
+<li>Skips blocks containing fewer than two products.</li>
+<li>Generates unordered pairs of products sharing that n-gram.</li>
+<li>Stores the pairs in a set to avoid duplicates across n-grams.</li>
+</ul>
+
+This is an initial candidate generator. Sharing one n-gram does not prove
+that two products are duplicates.
+
+Common n-grams can produce very large blocks. We will measure their impact
+and consider document-frequency limits or oversized-block controls.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+At this stage, we have:
+
+<ul>
+<li>Identifier-based candidates.</li>
+<li>Title-based candidates.</li>
+</ul>
+
+We can combine them:
+
+<pre><code>hybrid_candidates = (
+    identifier_candidates |
+    title_candidates
+)
+
+print(
+    "Identifier candidates:",
+    len(identifier_candidates)
+)
+
+print(
+    "Title candidates:",
+    len(title_candidates)
+)
+
+print(
+    "Hybrid candidates:",
+    len(hybrid_candidates)
+)</code></pre>
+
+We should run the title candidate generation and inspect its output before
+making further optimization decisions.
+</div>
+</section>
+
+
+<!-- CONVERSATION 8 -->
+
+<section>
+<h2>Conversation 8 — Earlier Blocking Experiments and Candidate Recall</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Before the unified record-level implementation, we had already explored
+blocking experiments on the supplied left-right product pairs.
+
+Those results are useful as earlier experimental evidence, but they should
+not be confused with the candidate counts from the new unified-record
+implementation.
+</div>
+
+<h3>Earlier n-gram blocking experiment</h3>
+
+<div class="message experiment">
+<span class="role">User-shared experiment output</span>
+These are results from the blocking experiments I had already run on the supplied left-right pair data. I brought them into this discussion so we could decide how to reuse the earlier work in the unified-record approach.
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Maximum block-size threshold</th>
+<th>Retained blocks</th>
+<th>Potential pair generations</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>50</td><td>63,649</td><td>2,272,470</td></tr>
+<tr><td>100</td><td>64,847</td><td>5,383,843</td></tr>
+<tr><td>200</td><td>65,391</td><td>10,928,284</td></tr>
+<tr><td>300</td><td>65,552</td><td>15,923,571</td></tr>
+<tr><td>500</td><td>65,619</td><td>20,598,295</td></tr>
+<tr><td>1000</td><td>65,635</td><td>23,485,374</td></tr>
+</tbody>
+</table>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+A block-size threshold limits the impact of very common features.
+
+The number of potential pair generations increases as larger blocks are
+allowed because a block of size n can generate:
+
+<pre><code>n * (n - 1) / 2</code></pre>
+
+possible unordered pairs.
+
+This is why oversized blocks need to be controlled.
+</div>
+
+<h3>Candidate recall experiment</h3>
+
+<div class="message experiment">
+<span class="role">User-shared experiment output</span>
+From the earlier title-blocking experiment, I had these results: 4,712 total true pairs, 4,568 true title candidates, 96.94% candidate recall, and 500,800 unique title candidates.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+One earlier experiment reported:
+
+<table>
+<tr><th>Metric</th><th>Result</th></tr>
+<tr><td>Total true pairs</td><td>4,712</td></tr>
+<tr><td>True title candidates</td><td>4,568</td></tr>
+<tr><td>Candidate recall</td><td>96.94%</td></tr>
+<tr><td>Unique title candidates</td><td>500,800</td></tr>
+</table>
+
+Candidate recall measures the proportion of actual matching pairs that
+survive candidate generation.
+
+<pre><code>Candidate Recall =
+    True Matching Pairs Retrieved
+    --------------------------------
+    Total True Matching Pairs</code></pre>
+
+These figures belong to the earlier title-blocking experiment. They should
+not be presented as the final metrics of the new unified-record hybrid
+implementation unless that implementation is separately evaluated.
+</div>
+</section>
+
+
+<!-- CONVERSATION 9 -->
+
+<section>
+<h2>Conversation 9 — Brand and Price Feature Exploration</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+We also explored product attributes that can be used after candidate
+generation.
+
+Brand and price can help distinguish products with similar titles.
+
+However, both attributes require careful cleaning and normalization.
+</div>
+
+<h3>Brand analysis</h3>
+
+<div class="message user">
+<span class="role">User</span>
+I checked the brand values and shared the output so we could decide whether exact brand agreement would be useful as a matching feature.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The earlier brand analysis reported:
+
+<table>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Valid brand values</td><td>128,584</td></tr>
+<tr><td>Exact brand matches</td><td>36,329</td></tr>
+<tr><td>Exact match rate</td><td>0.2825312636</td></tr>
+</table>
+
+Exact matching is a useful baseline, but brand names may contain
+inconsistent formatting, abbreviations or spelling variations.
+
+A more flexible comparison can be considered where appropriate.
+</div>
+
+<h3>Price cleaning</h3>
+
+<div class="message user">
+<span class="role">User</span>
+Price column dtype:
+<pre><code>str</code></pre>
+
+First 20 price values contain many missing values.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Price values should be parsed carefully.
+
+A price should not be compared directly if the two records use different
+currencies.
+
+The earlier cleaning results were:
+
+<table>
+<tr><th>Currency</th><th>Count</th></tr>
+<tr><td>Missing / NaN</td><td>2,457</td></tr>
+<tr><td>USD</td><td>200</td></tr>
+<tr><td>CAD</td><td>112</td></tr>
+<tr><td>EUR</td><td>11</td></tr>
+<tr><td>GBP</td><td>10</td></tr>
+</table>
+
+Valid cleaned prices: <strong>485</strong>.
+</div>
+
+<div class="message experiment">
+<span class="role">User-shared experiment output</span>
+After cleaning the price values and accounting for currency, I shared these same-currency comparison results:
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The same-currency comparison experiment reported:
+
+<table>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Valid same-currency comparisons</td><td>4,181</td></tr>
+<tr><td>Mean similarity</td><td>0.4022325899</td></tr>
+<tr><td>Median similarity</td><td>0.3308180446</td></tr>
+</table>
+
+Currency consistency is essential. Comparing raw USD and CAD values as
+though they were in the same currency would produce misleading similarity.
+</div>
+</section>
+
+
+<!-- CONVERSATION 10 -->
+
+<section>
+<h2>Conversation 10 — Matching Model Evaluation</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Blocking and matching are two different stages.
+
+<strong>Blocking:</strong> Reduces the number of product pairs that need
+to be evaluated.
+
+<strong>Matching:</strong> Determines whether a candidate pair represents
+the same real-world product.
+
+A matching model can use features such as:
+
+<ul>
+<li>Title similarity.</li>
+<li>Identifier overlap.</li>
+<li>Brand similarity.</li>
+<li>Description similarity.</li>
+<li>Price similarity.</li>
+<li>Category agreement.</li>
+</ul>
+</div>
+
+<div class="message experiment">
+<span class="role">User-shared experiment output</span>
+I also shared an earlier classifier evaluation. These numbers belong to the matching-model evaluation, not to the blocking stage.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+One earlier classifier evaluation reported:
+
+<table>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Precision</td><td>0.8851</td></tr>
+<tr><td>Recall</td><td>0.4806</td></tr>
+<tr><td>F1-score</td><td>0.6229</td></tr>
+</table>
+
+Confusion matrix:
+
+<pre><code>[[495988,    292],
+ [  2431,   2249]]</code></pre>
+
+This illustrates why precision and recall must both be considered.
+
+A high precision means fewer predicted matches are incorrect, while a low
+recall means some true matches are being missed.
+
+These are classifier evaluation results and must not be confused with
+candidate recall from blocking experiments.
+</div>
+
+<div class="warning">
+<strong>Evaluation caution:</strong>
+Candidate-generation metrics, classifier metrics and final end-to-end
+entity-matching metrics measure different things. Keep their datasets,
+splits, thresholds and evaluation procedures clearly documented.
+</div>
+</section>
+
+
+<!-- CONVERSATION 11 -->
+
+<section>
+<h2>Conversation 11 — Project Architecture and Current Direction</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+Based on the decisions made so far, the current prototype architecture is:
+
+<pre><code>Raw Product Pair Dataset
+          |
+          v
+Data Cleaning and Preparation
+          |
+          v
+Unified Product Records
+          |
+          +--------------------------+
+          |                          |
+          v                          v
+Identifier Blocking          Title Blocking
+          |                          |
+          v                          v
+Identifier Inverted Index    Character N-gram TF-IDF
+          |                          |
+          v                          v
+Identifier Candidates        Title Inverted Index
+          |                          |
+          +------------+-------------+
+                       |
+                       v
+                Hybrid Candidates
+                       |
+                       v
+              Similarity Features
+                       |
+                       v
+               Matching Model
+                       |
+                       v
+              Match / Non-match
+                       |
+                       v
+                Evaluation</code></pre>
+
+The union of identifier and title candidates is the main candidate-generation
+approach for the current prototype.
+
+The implementation does not currently include FAISS or ANN.
+</div>
+
+<div class="message user">
+<span class="role">User</span>
+I want to make sure the approach satisfies the challenge and that I can
+explain the technical decisions.
+</div>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The approach demonstrates the key entity-matching stages:
+
+<ul>
+<li>Data preparation and unified record construction.</li>
+<li>Multiple candidate-generation strategies.</li>
+<li>Hybrid blocking.</li>
+<li>Similarity-based comparison.</li>
+<li>Matching-model evaluation.</li>
+<li>Scalability considerations for a much larger dataset.</li>
+</ul>
+
+The 100M-record requirement should be addressed honestly in the design
+document. A small-scale experiment demonstrates the approach, while the
+design document explains how the architecture would need to change for
+distributed indexing, partitioning, storage and processing at 100M scale.
+
+Do not claim that the small-scale prototype has processed 100 million records.
+</div>
+</section>
+
+
+<!-- CONVERSATION 12 -->
+
+<section>
+<h2>Conversation 12 — Current Implementation Status and Next Steps</h2>
+
+<div class="message assistant">
+<span class="role">Assistant</span>
+The following decisions and results have been established in the current
+project discussion.
+</div>
+
+<h3>How the project direction was decided</h3>
+
+<div class="decision">
+<strong>Joint decision — reuse existing identifiers.</strong>
+You noticed that <code>left_ids</code> and <code>right_ids</code> had already been extracted. We clarified that listing <code>product_id</code> and product identifiers are different, then chose to reuse the existing extracted identifiers instead of repeating that work.
+</div>
+
+<div class="decision">
+<strong>Your proposal, refined together — hybrid blocking.</strong>
+You suggested combining identifier-based blocking with title-based blocking. We kept that direction and clarified that it is intended to improve candidate coverage; the matching stage still has to remove false positives.
+</div>
+
+<div class="decision">
+<strong>Your scope decision — TF-IDF inverted index, no FAISS/ANN for now.</strong>
+After discussing a nearest-neighbor option, you chose a hybrid blocking approach using a title TF-IDF inverted index. ANN remains a possible future extension, not an implemented part of this prototype.
+</div>
+
+<h3>Confirmed decisions</h3>
+
+<ul>
+<li>Project domain: Product Entity Matching.</li>
+<li>Build a unified dataset from left and right product records.</li>
+<li>Reuse previously extracted <code>left_ids</code> and
+<code>right_ids</code>.</li>
+<li>Keep listing IDs separate from product identifiers.</li>
+<li>Use exact identifier blocking.</li>
+<li>Use character n-gram TF-IDF for title-based blocking.</li>
+<li>Build an inverted index for title n-grams.</li>
+<li>Combine candidate sets using hybrid blocking.</li>
+<li>Do not implement FAISS/ANN in the current prototype.</li>
+<li>Use cluster IDs for evaluation, not candidate generation.</li>
+</ul>
+
+<h3>Known experimental results</h3>
+
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Reported result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identifier-based blocking</td>
+<td>5,191 candidates</td>
+</tr>
+<tr>
+<td>Earlier title blocking</td>
+<td>500,800 unique candidates</td>
+</tr>
+<tr>
+<td>Earlier candidate recall</td>
+<td>96.94%</td>
+</tr>
+<tr>
+<td>Earlier true matching pairs</td>
+<td>4,712</td>
+</tr>
+<tr>
+<td>Earlier true title candidates</td>
+<td>4,568</td>
+</tr>
+<tr>
+<td>Valid cleaned brand values</td>
+<td>128,584</td>
+</tr>
+<tr>
+<td>Exact brand matches</td>
+<td>36,329</td>
+</tr>
+<tr>
+<td>Valid cleaned prices</td>
+<td>485</td>
+</tr>
+<tr>
+<td>Same-currency price comparisons</td>
+<td>4,181</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Next implementation steps</h3>
+
+<ol>
+<li>Run the title inverted-index candidate-generation code on the unified dataset.</li>
+<li>Inspect the number of title candidates.</li>
+<li>Combine title candidates with the 5,191 identifier candidates.</li>
+<li>Measure hybrid candidate count and candidate recall.</li>
+<li>Measure reduction ratio and runtime.</li>
+<li>Investigate oversized n-gram blocks and common features.</li>
+<li>Build and evaluate similarity features for candidate pairs.</li>
+<li>Document the experimental setup and limitations.</li>
+<li>Complete the technical design document.</li>
+<li>Organize the reproducible code, results and AI conversation in GitHub.</li>
+</ol>
+
+<div class="warning">
+<strong>Important status note:</strong>
+The title inverted-index code has been discussed and prepared, but its
+result should only be added after it has actually been executed. The
+5,191 identifier candidate count is the reported result from the
+identifier-based candidate-generation step.
+</div>
+</section>
+
+
+<!-- FINAL NOTE -->
+
+<section>
+<h2>Transcript and Experiment Notes</h2>
+
+<p>
+This document is a curated project conversation record. It preserves the
+important technical decisions, user questions, explanations and reported
+experimental outputs relevant to the Product Entity Matching challenge.
+</p>
+
+<p>
+It is not a complete verbatim export of every message exchanged in the
+original ChatGPT conversations. Some messages have been condensed for
+readability, and code snippets have been formatted for documentation.
+</p>
+
+<p>
+Experimental results are retained in their original contexts. Results from
+earlier pair-level experiments should not be presented as results from the
+new unified-record implementation unless independently reproduced.
+</p>
+
+<p>
+The user contributed to the technical direction by checking the existing data
+columns, questioning the need to re-extract identifiers, distinguishing listing
+IDs from product identifiers, sharing earlier experiment outputs, suggesting
+hybrid blocking, and deciding to use a TF-IDF inverted index instead of
+implementing FAISS/ANN within the current project scope. ChatGPT provided
+explanations, implementation guidance and code examples. The transcript keeps
+those roles distinct and does not claim that every code snippet was independently
+written by the user.
+</p>
+</section>
+
+
+<footer>
+    100M Entity Matching — Product Entity Matching<br>
+    AI-assisted project discussion and technical development record
+</footer>
+
+</main>
+</body>
+</html>
